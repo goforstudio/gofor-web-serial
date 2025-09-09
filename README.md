@@ -1,5 +1,7 @@
 # Gofor Web Serial 串口工具
 
+[English README](README.en.md)
+
 一款简洁的、现代化、基于 Web Serial 的串口调试工具。纯前端静态页面，无需后端，支持文本/HEX 收发、校验注入、快捷发送、导入导出、多语言与小工具栏。
 
 - 在线体验：<https://serial.gofor.ltd>
