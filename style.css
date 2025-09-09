@@ -77,10 +77,10 @@ body {
 .diegetic body,
 body.diegetic {
     background-color: var(--bg);
-    background-image:
-        radial-gradient(1200px 600px at 20% -20%, rgba(61, 245, 255, 0.06), transparent 60%),
-        linear-gradient(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.25)),
-        url('/img/129563571_p0_master1200.jpg');
+        background-image:
+            radial-gradient(1200px 600px at 20% -20%, rgba(61, 245, 255, 0.06), transparent 60%),
+            linear-gradient(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.25)),
+            url('https://youke1.picui.cn/s1/2025/09/09/68bfd9f37c112.jpg');
     background-size: auto, auto, cover;
     background-position: center, center, center;
     background-attachment: fixed, fixed, fixed;
