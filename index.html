@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gofor共风 Web串口调试工具</title>
+    <link rel="icon" href="/img/logo.png" type="image/png">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="diegetic">
+    <div class="container noise-overlay">
+    <h1 id="title"><img class="brand-logo" src="/img/logo.png" alt="" aria-hidden="true"><span class="title-text">Gofor共风 Web串口调试工具</span></h1>
+        
+        <div id="warning" class="warning">
+            <strong>注意：</strong>此工具需要支持 Web Serial API 的浏览器（如 Chrome 89+）。请确保你的浏览器支持此功能。
+        </div>
+        
+        <div class="controls">
+            <div class="control-group">
+                <label id="labelBaud">波特率：</label>
+                <select id="baudRate">
+                    <option value="9600">9600</option>
+                    <option value="19200">19200</option>
+                    <option value="38400">38400</option>
+                    <option value="57600">57600</option>
+                    <option value="115200" selected>115200</option>
+                    <option value="230400">230400</option>
+                    <option value="460800">460800</option>
+                    <option value="921600">921600</option>
+                </select>
+            </div>
+            
+            <div class="control-group">
+                <label id="labelDataBits">数据位：</label>
+                <select id="dataBits">
+                    <option value="7">7</option>
+                    <option value="8" selected>8</option>
+                </select>
+            </div>
+            
+            <div class="control-group">
+                <label id="labelStopBits">停止位：</label>
+                <select id="stopBits">
+                    <option value="1" selected>1</option>
+                    <option value="2">2</option>
+                </select>
+            </div>
+            
+            <div class="control-group">
+                <label id="labelParity">校验位：</label>
+                <select id="parity">
+                    <option value="none" selected id="parityNone">无</option>
+                    <option value="even" id="parityEven">偶校验</option>
+                    <option value="odd" id="parityOdd">奇校验</option>
+                </select>
+            </div>
+            
+            <button id="connectBtn" class="btn-connect">连接串口</button>
+            <button id="disconnectBtn" class="btn-disconnect" disabled>断开连接</button>
+            <button id="clearBtn" class="btn-clear">清空数据</button>
+            
+            <div class="display-mode">
+                <label>
+                    <input type="checkbox" id="hexDisplayMode"> <span id="labelHexDisplay">仅显示HEX接收</span>
+                </label>
+            </div>
+
+            <div class="control-group lang-group">
+                <label id="labelLanguage">语言：</label>
+                <select id="langSelect">
+                    <option value="zh" selected>中文</option>
+                    <option value="en">English</option>
+                </select>
+            </div>
+        </div>
+        
+        <div id="status" class="status disconnected">
+            状态：未连接
+        </div>
+        
+        <div class="main-content">
+            <!-- 左侧工具栏 -->
+            <div class="left-tools">
+                <h3 id="leftToolsTitle"><svg class="icon" aria-hidden="true" focusable="false"><use href="/icons/tabler-sprite.svg#ti-tools"></use></svg> <span class="title-text">工具栏</span></h3>
+                <div class="tool-section" id="tool-baseconv">
+                    <div class="tool-header" id="toolBaseconvHeader">
+                        <span id="toolBaseconvTitle">进制转换</span>
+                        <button type="button" class="tool-toggle" id="toolBaseconvToggle">收起</button>
+                    </div>
+                    <div class="tool-content" id="toolBaseconvContent">
+                        <div class="tool-row"><label id="labelBin">二进制</label><input type="text" id="convBin" placeholder="例如: 1101"></div>
+                        <div class="tool-row"><label id="labelDec">十进制</label><input type="text" id="convDec" placeholder="例如: 13"></div>
+                        <div class="tool-row"><label id="labelHex">十六进制</label><input type="text" id="convHex" placeholder="例如: 0D 或 0d"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="data-area">
+                <div class="data-section">
+                    <h3 id="recvTitle"><svg class="icon" aria-hidden="true" focusable="false"><use href="/icons/tabler-sprite.svg#ti-arrow-down"></use></svg> <span class="title-text">接收数据</span></h3>
+                    <div id="receivedData" class="data-content"></div>
+                </div>
+                
+                <div class="data-section">
+                    <h3 id="sentTitle"><svg class="icon" aria-hidden="true" focusable="false"><use href="/icons/tabler-sprite.svg#ti-arrow-up"></use></svg> <span class="title-text">发送数据</span></h3>
+                    <div id="sentData" class="data-content"></div>
+                </div>
+                
+                <div class="send-area">
+                    <h3 id="sendCtrlTitle" style="margin-top: 0;"><svg class="icon" aria-hidden="true" focusable="false"><use href="/icons/tabler-sprite.svg#ti-adjustments-horizontal"></use></svg> <span class="title-text">发送控制</span></h3>
+                    <div class="send-controls">
+                        <input type="text" id="sendInput" class="send-input" placeholder="输入要发送的数据...">
+                        <label>
+                            <input type="checkbox" id="hexMode"> <span id="labelHexMode">HEX模式</span>
+                        </label>
+                        <label>
+                            <input type="checkbox" id="addNewline" checked> <span id="labelAddNewline">添加换行符</span>
+                        </label>
+                        <div class="checksum-group">
+                            <label>
+                                <input type="checkbox" id="enableChecksum"> <span id="labelChecksum">添加校验码</span>
+                            </label>
+                            <select id="checksumType" title="校验码类型">
+                                <option value="none" selected id="optChecksumNone">None</option>
+                                <option value="modbuscrc16" id="optChecksumCRC16">ModbusCRC16</option>
+                                <option value="add8" id="optChecksumADD8">ADD8</option>
+                            </select>
+                            <select id="checksumPosMode" title="插入位置">
+                                <option value="end" selected id="optPosEnd">末尾</option>
+                                <option value="index" id="optPosIndex">第X字节后</option>
+                            </select>
+                            <input type="number" id="checksumIndex" min="1" placeholder="X" style="width:70px" disabled>
+                        </div>
+                        <button id="sendBtn" class="btn-send" disabled>发送</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="sidebar">
+                <h3 id="quickSendTitle"><svg class="icon" aria-hidden="true" focusable="false"><use href="/icons/tabler-sprite.svg#ti-bolt"></use></svg> <span class="title-text">快捷发送</span></h3>
+                <div class="quick-send-controls">
+                    <button id="addQuickSendBtn" class="btn-send">添加</button>
+                    <button id="exportQuickSendBtn" class="btn-clear">导出</button>
+                    <button id="importQuickSendBtn" class="btn-clear">导入</button>
+                </div>
+                <input type="file" id="importFileInput" accept=".json" style="display: none;">
+                <div id="quickSendList"></div>
+            </div>
+        </div>
+    </div>
+    
+    <footer class="site-info">
+        <span>版本：<b id="appVersion">...</b></span>
+        <span>｜作者：不折不扣007</span>
+        <span>｜主页：<a href="https://space.bilibili.com/6070425" target="_blank" rel="noopener noreferrer">https://space.bilibili.com/6070425</a></span>
+    <span>｜© 2025 Gofor 共风 版权所有</span>
+    <span>｜开源：<a href="LICENSE" target="_blank" rel="noopener noreferrer">MIT 协议</a></span>
+        <span>｜赞助咖啡：<a href="#" id="sponsorLink" target="_blank" rel="noopener noreferrer">链接暂定</a></span>
+    <span>｜备案：<a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">陕ICP备19009607号</a></span>
+        <span>｜背景图作者：アシマ / Ashima</span>
+        <span>｜<a href="https://www.pixiv.net/artworks/129563571?utm_campaign=article_parts__pixiv_illust&utm_medium=10810&utm_source=pixivision" target="_blank" rel="noopener noreferrer">原作链接</a></span>
+    </footer>
+    <script src="app.js"></script>
+</body>
+</html>
